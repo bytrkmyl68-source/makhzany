@@ -74,3 +74,20 @@ select * from (values
 where not exists (select 1 from public.inventory_items);
 
 
+
+
+-- تفعيل بث التغييرات الفورية (Realtime) للأجهزة المتصلة.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='inventory_items') then
+      alter publication supabase_realtime add table public.inventory_items;
+    end if;
+    if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='withdrawal_logs') then
+      alter publication supabase_realtime add table public.withdrawal_logs;
+    end if;
+    if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='stock_movements') then
+      alter publication supabase_realtime add table public.stock_movements;
+    end if;
+  end if;
+end $$;
